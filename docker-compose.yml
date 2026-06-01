@@ -1,0 +1,32 @@
+services:
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      NEWDAY_HOME: /data
+      NEWDAY_OWNER_USERNAME: ${NEWDAY_OWNER_USERNAME:-owner}
+      NEWDAY_OWNER_PASSWORD: ${NEWDAY_OWNER_PASSWORD:-newday-local}
+      NEWDAY_SECRET_KEY: ${NEWDAY_SECRET_KEY:-newday-local-dev-secret}
+      NEWDAY_AGENT_TOKEN: ${NEWDAY_AGENT_TOKEN:-newday-local-agent-token}
+    volumes:
+      - ${NEWDAY_HOST_DATA_DIR:-./data/newday}:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  web:
+    build:
+      context: ./apps/web-prototype
+      args:
+        VITE_API_BASE_URL: /api/v1
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "${NEWDAY_WEB_PORT:-8080}:80"
+    restart: unless-stopped
+

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.log
+*-shot.png
+__pycache__/
+.pytest_cache/
+.venv/
+data/
+backups/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
